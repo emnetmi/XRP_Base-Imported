@@ -43,8 +43,9 @@ wpi.sim.addGui().defaultEnabled = true
 wpi.sim.addDriverstation()
 
 //Sets the XRP Client Host
-wpi.sim.envVar("HALSIMXRP_HOST", "192.168.42.1")
+wpi.sim.envVar("HALSIMXRP_HOST", "192.168.42.1") //comment out for sim only
 wpi.sim.addXRPClient().defaultEnabled = true
+//wpi.sim.addXRPClient().defaultEnabled = false // set to false for sim only
 
 application.mainClass = ROBOT_MAIN_CLASS
 

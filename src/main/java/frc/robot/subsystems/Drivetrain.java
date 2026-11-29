@@ -5,29 +5,33 @@
 package frc.robot.subsystems;
 
 /* Instead of registering sensors, subsystems, or actuators to a central registry for dashboards and LiveWindow, WPILib 2027 splits those responsibilities into two new libraries:
-• Telemetry API. Replaces read-only dashboard publishing and Sendable data output (e.g., sensor readings, mechanism states, and Selectable for autonomous choosers).
-• Tunables API. Replaces mutable dashboard values and LiveWindow-style live tuning (e.g., PID gains and setpoints)
+  Telemetry API. Replaces read-only dashboard publishing and Sendable data output (e.g., sensor readings, mechanism states, and Selectable for autonomous choosers).
+  Tunables API. Replaces mutable dashboard values and LiveWindow-style live tuning (e.g., PID gains and setpoints)
  */
 import org.wpilib.telemetry.Telemetry; //v2026 import org.wpilib.util.sendable.SendableRegistry;
+import org.wpilib.tunable.Tunables; //allows setting of PID on the dashboard to test on the fly
+import org.wpilib.tunable.TunableDouble;
 
-//v2026 import org.wpilib.BuiltInAccelerometer;
-import org.wpilib.hardware.rotation.Encoder;
-import org.wpilib.math.kinematics.DifferentialDriveOdometry;
-import org.wpilib.drive.DifferentialDrive;
-import org.wpilib.xrp.XRPGyro;
-import org.wpilib.xrp.XRPMotor;
+// import libraries for physical parts that need to be driven within
+// this subsystem and not independently
+//v2026 import org.wpilib.BuiltInAccelerometer; currently not supported on XRP, but will be in 2027
+import org.wpilib.hardware.rotation.Encoder; //rotation sensors for the wheels to measure distance traveled
+import org.wpilib.math.kinematics.DifferentialDriveOdometry; //used to track the robot's position on the field
+import org.wpilib.drive.DifferentialDrive; //used to control the left and right motors of the drivetrain
+import org.wpilib.xrp.XRPGyro; // used to track the robot's rotation on the field
+import org.wpilib.xrp.XRPMotor; // used to control the left and right motors of the drivetrain
+import org.wpilib.xrp.XRPRangefinder; // used to measure distance to objects in front of the robot
+import org.wpilib.math.controller.PIDController; // adding to enable testing of PID control of the drivetrain
+
+// libaries supporting subsystem class and basic math needed 
+// for odometry and gyro angle calculations
 import org.wpilib.command2.SubsystemBase;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Pose2d;
 import static org.wpilib.units.Units.Inches;
-import org.wpilib.xrp.XRPRangefinder; // range finder is mostly used for driving so it makes sense in this subystem
-//import org.wpilib.command2.Command;
-//import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.controller.PIDController; //adding to enable testing of PID control of the drivetrain
-import org.wpilib.tunable.Tunables; //allows setting of PID on the dashboard to test on the fly
-import org.wpilib.tunable.TunableDouble;
 
 public class Drivetrain extends SubsystemBase {
+  // settings provided based on physical characteristics of the XRP and its drivetrain
   private static final double kGearRatio =
       (30.0 / 14.0) * (28.0 / 16.0) * (36.0 / 9.0) * (26.0 / 8.0); // 48.75:1
   private static final double kCountsPerMotorShaftRev = 12.0;
@@ -44,10 +48,14 @@ public class Drivetrain extends SubsystemBase {
   private final Encoder m_leftEncoder = new Encoder(4, 5);
   private final Encoder m_rightEncoder = new Encoder(6, 7);
 
-  // Set up the differential drive controller
+  // Set up the differential drive controller. a differential drive controller 
+  // takes two motors and allows you to control them as a single unit.
    private final DifferentialDrive m_diffDrive =
         new DifferentialDrive(m_leftMotor, m_rightMotor); //v2026: new DifferentialDrive(m_leftMotor::set, m_rightMotor::set);
-  // Set up the XRPGyro and odometry for tracking the robot's pose
+  // Set up the XRPGyro and odometry for tracking the robot's position on the field. 
+  // The XRPGyro is a simulated gyro that uses the XRP's onboard IMU to provide 
+  // yaw, pitch, and roll angles. The odometry uses the gyro angle and the encoder 
+  // distances to calculate the robot's position on the field.
   private final XRPGyro m_gyro = new XRPGyro();
   private final DifferentialDriveOdometry m_odometry;
   private final XRPRangefinder m_rangefinder = new XRPRangefinder();
