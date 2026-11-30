@@ -52,6 +52,7 @@ public class Drivetrain extends SubsystemBase {
   // takes two motors and allows you to control them as a single unit.
    private final DifferentialDrive m_diffDrive =
         new DifferentialDrive(m_leftMotor, m_rightMotor); //v2026: new DifferentialDrive(m_leftMotor::set, m_rightMotor::set);
+  
   // Set up the XRPGyro and odometry for tracking the robot's position on the field. 
   // The XRPGyro is a simulated gyro that uses the XRP's onboard IMU to provide 
   // yaw, pitch, and roll angles. The odometry uses the gyro angle and the encoder 
@@ -69,6 +70,7 @@ public class Drivetrain extends SubsystemBase {
   private final PIDController m_turnPID =
       new PIDController(m_turnKP.getAsDouble(), m_turnKI.getAsDouble(), m_turnKD.getAsDouble());
 
+  ////command definition starts here
   //returns the what the distance sensor is telling us in meters
   public double getRangefinderDistanceMeters() {
     return m_rangefinder.getDistance();
